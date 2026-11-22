@@ -1,0 +1,15 @@
+# Files excluded from the Docker build context (and so from `COPY . .`).
+
+# Secrets: without this line, .env would be baked into the image.
+.env
+
+# The host virtualenv: the container installs its own packages; copying this would bloat the image.
+.venv
+
+# Not needed at runtime
+.git
+__pycache__
+*.pyc
+
+# Private session notes
+room

@@ -1,0 +1,18 @@
+# Pinned versions -> reproducible builds (the same versions on every machine).
+
+# Web framework + ASGI server ([standard] adds uvloop/httptools for speed, plus a file watcher for --reload)
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# ORM / SQL toolkit (2.0-style API: Mapped[], mapped_column, select())
+sqlalchemy==2.0.36
+
+# PostgreSQL driver, psycopg 3 (matches `postgresql+psycopg://` in DATABASE_URL).
+# [binary] ships a precompiled libpq: no compiler or libpq-dev needed in the slim image.
+psycopg[binary]==3.2.3
+
+# Database schema migrations
+alembic==1.14.0
+
+# Typed settings loaded from environment variables (app/core/config.py)
+pydantic-settings==2.6.1

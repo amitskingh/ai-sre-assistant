@@ -1,0 +1,61 @@
+# Local development stack: FastAPI app + PostgreSQL.
+# Compose creates a private network where services reach each other by service
+# name (the api connects to the host `db`, not `localhost`).
+#
+# ${VAR} values are filled from the .env file next to this file.
+
+services:
+  api:
+    build: .                      # build from ./Dockerfile
+    container_name: ai-sre-api
+
+    ports:
+      - "8000:8000"               # host:container -> http://localhost:8000
+
+    volumes:
+      # Bind-mount source code so edits on the host show up instantly
+      # (uvicorn --reload restarts the app).
+      - ./app:/app/app
+
+    # Inject every line of .env as environment variables into the container
+    # (this is how app/core/config.py gets DATABASE_URL).
+    env_file:
+      - .env
+
+    # Don't start the api until Postgres passes its healthcheck
+    # ("started" isn't the same as "ready to accept connections").
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: ai-sre-db
+
+    # The official postgres image creates this database and user on FIRST start
+    # (only when the data volume is empty).
+    environment:
+      POSTGRES_DB: ai_sre
+      POSTGRES_USER: sre_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}   # from .env; never hard-code it
+
+    ports:
+      # Host 5433 -> container 5432, so it doesn't clash with your local Postgres
+      # on 5432. Only for host tools (psql, DBeaver); the api uses db:5432.
+      - "5433:5432"
+
+    volumes:
+      # Named volume: data survives `docker compose down` and rebuilds.
+      # Only `docker compose down -v` deletes it.
+      - postgres_data:/var/lib/postgresql/data
+
+    # pg_isready checks whether Postgres accepts connections; depends_on above waits for it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sre_user -d ai_sre"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# Named volumes are managed by Docker (see `docker volume ls`).
+volumes:
+  postgres_data:

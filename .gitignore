@@ -1,0 +1,12 @@
+# Secrets: never commit. Use .env.example as the template.
+.env
+
+# Local virtualenv (recreated from requirements.txt)
+.venv/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Private session notes (prompt, plan, project context)
+room/
