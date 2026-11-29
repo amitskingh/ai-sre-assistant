@@ -16,6 +16,13 @@ services:
       # Bind-mount source code so edits on the host show up instantly
       # (uvicorn --reload restarts the app).
       - ./app:/app/app
+      # Alembic files: mounted so migrations generated INSIDE the container
+      # (alembic revision --autogenerate) land on the host and can be committed,
+      # and host edits reach the container without a rebuild.
+      # These paths must exist on the host before `up`; if a mounted FILE is
+      # missing, Docker creates an empty DIRECTORY in its place.
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
 
     # Inject every line of .env as environment variables into the container
     # (this is how app/core/config.py gets DATABASE_URL).

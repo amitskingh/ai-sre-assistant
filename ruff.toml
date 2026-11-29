@@ -1,0 +1,21 @@
+# Ruff (linter + import sorter) configuration.
+# The VS Code Ruff extension and the `ruff` CLI both read this file.
+
+# Match Black's default line length.
+line-length = 88
+
+# Lint for the Python version used in the Docker image.
+target-version = "py312"
+
+[lint]
+# E4/E7/E9 + F: Ruff's defaults (pyflakes plus core pycodestyle errors).
+# I: import sorting (isort rules).
+select = ["E4", "E7", "E9", "F", "I"]
+
+[lint.isort]
+# Our own top-level package.
+known-first-party = ["app"]
+# The project has a local `alembic/` folder (migration scripts). Ruff would treat
+# any top-level folder as first-party code, so tell it that `alembic` imports
+# refer to the installed library.
+known-third-party = ["alembic"]
