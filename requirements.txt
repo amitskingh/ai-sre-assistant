@@ -11,8 +11,21 @@ sqlalchemy==2.0.36
 # [binary] ships a precompiled libpq: no compiler or libpq-dev needed in the slim image.
 psycopg[binary]==3.2.3
 
-# Database schema migrations
-alembic==1.14.0
+# Database schema migrations.
+# [tz] extra: installs tzdata, which `timezone = UTC` in alembic.ini needs.
+# The slim image may not ship the system timezone database, and without it
+# ZoneInfo("UTC") fails when generating a revision.
+alembic[tz]==1.14.0
 
 # Typed settings loaded from environment variables (app/core/config.py)
 pydantic-settings==2.6.1
+
+# --- Dev tools ---
+# Kept in this file for now so the single dev image has them. Move them to a
+# requirements-dev.txt when the production image is built (deployment step),
+# so production doesn't carry tools it never runs.
+
+# Linter + formatter (config in ruff.toml). Alembic's post-write hooks also run
+# it on every newly generated migration, which is why it must be in the image:
+# Alembic runs inside the container.
+ruff==0.8.4
