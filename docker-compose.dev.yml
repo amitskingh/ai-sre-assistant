@@ -6,8 +6,21 @@
 
 services:
   api:
-    build: .                      # build from ./Dockerfile
+    build:
+      context: .                  # uses ./Dockerfile (shared with production)
+      # Give the image's appuser the same UID/GID as your host user.
+      # Taken from the shell or .env; both default to 1000.
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     container_name: ai-sre-api
+
+    # Same as the Dockerfile's CMD plus --reload: restart on code changes (dev only).
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+    # Run as your host user, so files the container creates in mounted folders
+    # (e.g. migrations) are owned by you. Same IDs as appuser in the image.
+    user: "${UID:-1000}:${GID:-1000}"
 
     ports:
       - "8000:8000"               # host:container -> http://localhost:8000
